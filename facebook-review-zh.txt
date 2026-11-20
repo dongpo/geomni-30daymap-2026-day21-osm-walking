@@ -8,4 +8,10 @@ OSM 的特色之一，是容許參與者把熟悉的地方描述得更細，從�
 
 不過，已繪出不等於隨時可通行，沒記錄也不代表不存在。本圖展示公開紀錄，沒有把它轉成步行安全評分或導航。
 
+資料：© OpenStreetMap contributors／Geofabrik，2026年11月9日快照；捷運定位名稱採TDX代表點。
+技術：osmium、Python、Shapely、Leaflet與Canvas。
+
+程式、資料與說明：
+https://github.com/dongpo/geomni-30daymap-2026-day21-osm-walking
+
 #OpenStreetMap #GIS #Geomni
