@@ -1,0 +1,21 @@
+Day21 — 一條路，地圖知道多少？
+審稿版，未發布；2026-11-20 實作。
+來源：Geofabrik Taiwan 2026-11-09 extract，OSM replication 2026-11-09T21:22:17Z。
+https://download.geofabrik.de/asia/taiwan-261109.osm.pbf
+© OpenStreetMap contributors，Open Database License 1.0：https://www.openstreetmap.org/copyright
+標記語義：https://wiki.openstreetmap.org/wiki/Key:sidewalk
+背景行政界沿用 outputs/day19-smell-v4/source/counties.geojson；本圖以 OSM 實際線形為主，不疊商業底圖。
+
+範圍：Geofabrik 臺灣擷取區，非所有 highway 類型。取 footway/pedestrian/steps；道路取 primary/secondary/tertiary/unclassified/residential/living_street；節點取 highway=crossing。不包含所有 service/path/cycleway 或無 highway 的室內通道，不能稱完整行人網路。
+四類：walk 143164；sidewalk 或 sidewalk:* 任一鍵存在的道路 8144；未有此類鍵的道路 200842；crossing 節點60360。合計412510個唯一OSM ID。要素分段及點線可能描述相同設施，不能相加為實體設施數量。
+金色是標記存在，包含no/separate等值，不等於可通行；灰色不是實測設施缺乏。資料密度受實際空間及製圖投入共同影響，沒有觀測努力量，不作城市品質或完整度排名。日期是元素修改時間，不是實勘日期；不推算參與人數。
+
+流程：osmium tags-filter → pyosmium 讀取座標及標記 → Shapely簡化顯示線形 → Leaflet+Canvas。簡化 tolerance 0.00002度（約2m，非等距），顯示座標小數六位；原始PBF不簡化。閉合面本版僅畫邊界；沒有路徑連通性或可達性分析。bbox相交計數含包圍盒候選，不是嚴格裁切後數量。
+保留完整原始標記於source/walking.osm.pbf，網頁只送與人行相關欄位。data.js約110MB，首次載入較重；尚未完成手機效能測試，不保證手機流暢。
+
+實測：資料處理32.89秒，無無效座標要素、無重複ID。瀏覽器實際開啟圖面，切換步道圖層及全臺/臺北，點選承德路一段77巷 way/309192857，正確顯示residential及2021-12-15更新日期。畫面顯示單次繪製20–250ms，非FPS測試亦非完整載入時間。截圖見evidence；手動互動已驗證，無導航保證。
+重現：專案根目錄執行 work/day20-venv/bin/python outputs/day21-osm-walking-v1/scripts/build.py；原始擷取命令見scripts/acquire.sh；python3 -m http.server 8783後開啟本目錄index.html。依賴鎖檔見requirements-lock.txt。
+
+技術解讀：這張圖把「資料缺少描述」和「現場缺少設施」分開。OSM同時容許道路屬性和獨立人行線的表達，沒有sidewalk鍵不代表無人行道，因為另一條footway可能已獨立繪出。互動讓讀者從地圖符號返回物件與標記，檢驗推論依據。GeoAI若以此判斷人行環境，應先處理此種多重表達與未知值，不能將缺欄位自動轉為負例。本次未使用AI推測未記錄設施。
+
+2026-11-20 v2：依本人要求以人行空間為視覺主角；道路兩類合併淡色背景，獨立步道青綠、pedestrian金色、steps橙色橫槓、crossing紫色點/虛線。圖示不代表路徑可達。名稱為來源OSM道路名稱，捷運名稱沿用Day20保存TDX代表點，非入口；防重疊標籤按縮放顯示。資料標記移至點選側欄，不新增推測設施。原v1保留。
